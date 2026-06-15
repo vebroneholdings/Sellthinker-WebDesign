@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>The Fold — SellThinker Restructure Plan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600&family=Figtree:wght@400;500;600&family=Sora:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --ink: oklch(0.24 0.03 270);
+    --ink-2: oklch(0.46 0.025 270);
+    --mut: oklch(0.58 0.02 270);
+    --base: oklch(0.985 0.004 80);
+    --surface: oklch(1 0 0);
+    --tint: oklch(0.97 0.006 80);
+    --bd: oklch(0.92 0.008 270);
+    --bd-strong: oklch(0.85 0.012 270);
+    --brand: oklch(0.56 0.18 275);
+    --brand-soft: oklch(0.56 0.18 275 / 0.08);
+    --cut: oklch(0.55 0.16 22);
+    --cut-soft: oklch(0.55 0.16 22 / 0.08);
+    --keep: oklch(0.50 0.13 152);
+    --keep-soft: oklch(0.50 0.13 152 / 0.09);
+    --hold: oklch(0.58 0.12 60);
+    --hold-soft: oklch(0.58 0.12 60 / 0.10);
+    --disp: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+    --body: "Inter", ui-sans-serif, system-ui, sans-serif;
+    --mono: "JetBrains Mono", ui-monospace, monospace;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: auto; }
+  body { margin: 0; background: var(--base); color: var(--ink); font-family: var(--body); font-size: 15px; line-height: 1.65; -webkit-font-smoothing: antialiased; }
+  .doc { max-width: 880px; margin: 0 auto; padding: 72px 40px 120px; }
+  @media (max-width: 700px) { .doc { padding: 48px 20px 80px; } }
+
+  .eyebrow { font-family: var(--mono); font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--brand); display: flex; align-items: center; gap: 10px; }
+  .eyebrow::before { content: ""; width: 22px; height: 1px; background: var(--brand); display: inline-block; }
+  h1 { font-family: var(--disp); font-size: clamp(34px, 5vw, 46px); font-weight: 700; letter-spacing: -0.025em; line-height: 1.08; margin: 18px 0 14px; }
+  .lede { font-size: 17px; line-height: 1.6; color: var(--ink-2); max-width: 62ch; margin: 0; }
+  .meta { margin-top: 28px; display: flex; flex-wrap: wrap; gap: 8px; }
+  .meta span { font-family: var(--mono); font-size: 11px; padding: 5px 11px; border: 1px solid var(--bd); border-radius: 999px; background: var(--surface); color: var(--mut); }
+
+  h2 { font-family: var(--disp); font-size: 24px; font-weight: 700; letter-spacing: -0.02em; margin: 0 0 6px; }
+  h3 { font-family: var(--disp); font-size: 17px; font-weight: 600; letter-spacing: -0.01em; margin: 0 0 8px; }
+  .sec { margin-top: 72px; }
+  .secnum { font-family: var(--mono); font-size: 11px; letter-spacing: 0.14em; color: var(--mut); margin-bottom: 10px; }
+  .sec > p.intro { color: var(--ink-2); max-width: 64ch; margin: 6px 0 0; }
+
+  /* verdict table */
+  table { width: 100%; border-collapse: collapse; margin-top: 24px; background: var(--surface); border: 1px solid var(--bd); border-radius: 14px; overflow: hidden; }
+  table { border-radius: 0; } /* fallback */
+  .tablewrap { margin-top: 24px; border: 1px solid var(--bd); border-radius: 14px; overflow: hidden; background: var(--surface); }
+  .tablewrap table { margin: 0; border: none; }
+  th { font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--mut); text-align: left; padding: 12px 16px; background: var(--tint); border-bottom: 1px solid var(--bd); font-weight: 500; }
+  td { padding: 13px 16px; border-bottom: 1px solid var(--bd); font-size: 13.5px; vertical-align: top; }
+  tr:last-child td { border-bottom: none; }
+  td:first-child { font-weight: 600; font-family: var(--disp); white-space: nowrap; }
+  .v { font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.08em; padding: 3px 9px; border-radius: 999px; white-space: nowrap; }
+  .v.cut { background: var(--cut-soft); color: var(--cut); }
+  .v.fold { background: var(--keep-soft); color: var(--keep); }
+  .v.hold { background: var(--hold-soft); color: var(--hold); }
+
+  /* before/after */
+  .ba { display: grid; grid-template-columns: 1fr 36px 1fr; gap: 0; align-items: stretch; margin-top: 24px; }
+  @media (max-width: 700px) { .ba { grid-template-columns: 1fr; } .ba-arrow { transform: rotate(90deg); margin: 8px 0; } }
+  .ba-col { border: 1px solid var(--bd); border-radius: 14px; background: var(--surface); padding: 20px 22px; }
+  .ba-col.after { border-color: color-mix(in oklab, var(--brand) 35%, var(--bd)); background: linear-gradient(180deg, var(--brand-soft), transparent 40%), var(--surface); }
+  .ba-h { font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--mut); margin-bottom: 14px; }
+  .ba-col.after .ba-h { color: var(--brand); }
+  .ba ul { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 7px; }
+  .ba li { font-size: 13px; line-height: 1.45; display: flex; gap: 8px; align-items: baseline; }
+  .ba li .d { color: var(--mut); text-decoration: line-through; }
+  .ba li em { font-style: normal; color: var(--mut); font-size: 12px; }
+  .ba li::before { content: "·"; color: var(--mut); }
+  .ba li.gone::before { content: "×"; color: var(--cut); font-weight: 600; }
+  .ba li.new::before { content: "+"; color: var(--keep); font-weight: 600; }
+  .ba-arrow { display: grid; place-items: center; color: var(--mut); font-size: 18px; }
+  .ba-sub { margin-top: 14px; padding-top: 12px; border-top: 1px dashed var(--bd); font-size: 12px; color: var(--mut); line-height: 1.5; }
+
+  /* page plan cards */
+  .page-card { border: 1px solid var(--bd); border-radius: 16px; background: var(--surface); margin-top: 26px; overflow: hidden; }
+  .pc-head { padding: 20px 24px 16px; border-bottom: 1px solid var(--bd); background: var(--tint); display: flex; justify-content: space-between; align-items: baseline; gap: 16px; flex-wrap: wrap; }
+  .pc-head h3 { margin: 0; font-size: 18px; }
+  .pc-absorbs { font-family: var(--mono); font-size: 11px; color: var(--keep); }
+  .pc-body { padding: 20px 24px 24px; display: flex; flex-direction: column; gap: 18px; }
+  .pc-block h4 { font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--mut); margin: 0 0 8px; font-weight: 500; }
+  .pc-block p, .pc-block li { font-size: 13.5px; line-height: 1.6; color: var(--ink-2); }
+  .pc-block p { margin: 0 0 6px; }
+  .pc-block ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 5px; }
+  .pc-block li strong { color: var(--ink); font-weight: 600; }
+
+  /* scene strips */
+  .scenes { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+  .scene { font-family: var(--mono); font-size: 11px; padding: 5px 10px; border-radius: 999px; border: 1px solid var(--bd-strong); background: var(--surface); color: var(--ink-2); }
+  .scene.new { border-color: color-mix(in oklab, var(--keep) 45%, transparent); background: var(--keep-soft); color: var(--keep); }
+  .scene.amend { border-color: color-mix(in oklab, var(--hold) 45%, transparent); background: var(--hold-soft); color: var(--hold); }
+  .scene-key { display: flex; gap: 14px; margin-top: 10px; font-family: var(--mono); font-size: 10px; color: var(--mut); letter-spacing: 0.06em; }
+  .scene-key i { font-style: normal; display: inline-flex; align-items: center; gap: 5px; }
+  .scene-key i::before { content: ""; width: 8px; height: 8px; border-radius: 50%; }
+  .scene-key .k-keep::before { background: var(--bd-strong); }
+  .scene-key .k-new::before { background: var(--keep); }
+  .scene-key .k-amend::before { background: var(--hold); }
+
+  .tag { font-family: var(--mono); font-size: 10px; letter-spacing: 0.1em; padding: 2px 8px; border-radius: 4px; background: var(--brand-soft); color: var(--brand); }
+
+  /* scrub list */
+  .scrub { margin-top: 20px; display: flex; flex-direction: column; gap: 8px; }
+  .scrub-row { display: grid; grid-template-columns: 1fr 1.2fr; gap: 16px; padding: 12px 16px; border: 1px solid var(--bd); border-radius: 10px; background: var(--surface); font-size: 13px; }
+  @media (max-width: 700px) { .scrub-row { grid-template-columns: 1fr; } }
+  .scrub-row code { font-family: var(--mono); font-size: 12px; color: var(--cut); }
+  .scrub-row span { color: var(--ink-2); }
+
+  /* phases */
+  .phases { margin-top: 24px; display: flex; flex-direction: column; gap: 0; counter-reset: ph; }
+  .phase { display: grid; grid-template-columns: 48px 1fr; gap: 18px; padding: 18px 0; border-bottom: 1px solid var(--bd); }
+  .phase:last-child { border-bottom: none; }
+  .ph-n { font-family: var(--disp); font-size: 26px; font-weight: 700; color: color-mix(in oklab, var(--brand) 30%, transparent); line-height: 1; }
+  .phase h3 { margin: 0 0 4px; font-size: 15.5px; }
+  .phase p { margin: 0; font-size: 13.5px; color: var(--ink-2); }
+  .phase .ph-files { margin-top: 6px; font-family: var(--mono); font-size: 11px; color: var(--mut); }
+
+  /* calls */
+  .calls { margin-top: 20px; display: flex; flex-direction: column; gap: 10px; }
+  .call { padding: 14px 18px; border: 1px solid color-mix(in oklab, var(--brand) 25%, var(--bd)); border-radius: 12px; background: linear-gradient(90deg, var(--brand-soft), transparent 30%), var(--surface); font-size: 13.5px; color: var(--ink-2); }
+  .call strong { color: var(--ink); font-family: var(--disp); }
+
+  .note { margin-top: 22px; padding: 16px 20px; border-radius: 12px; background: var(--hold-soft); border: 1px solid color-mix(in oklab, var(--hold) 30%, transparent); font-size: 13.5px; color: oklch(0.42 0.10 60); }
+
+  .toc { margin-top: 36px; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px; }
+  .toc a { display: flex; align-items: baseline; gap: 10px; padding: 11px 14px; border: 1px solid var(--bd); border-radius: 10px; background: var(--surface); color: var(--ink-2); text-decoration: none; font-size: 13px; transition: border-color 120ms; }
+  .toc a:hover { border-color: var(--brand); color: var(--ink); }
+  .toc a b { font-family: var(--mono); font-weight: 400; font-size: 10.5px; color: var(--mut); }
+</style>
+</head>
+<body>
+<div class="doc">
+
+  <header data-screen-label="Plan header">
+    <div class="eyebrow">SellThinker · Site restructure</div>
+    <h1>The Fold: beyond-core dissolves into core</h1>
+    <p class="lede">Fourteen feature pages become seven. Nothing the moat thesis allows gets lost — repeat-buyer intel, catalog hygiene, the weekly report, and SLA awareness are woven into the core pages and their demos, where they belong. Everything that drifts toward bulk action, content analytics, or team tooling is erased.</p>
+    <div class="meta">
+      <span>June 11, 2026</span><span>14 pages → 7</span><span>2 demos rebuilt</span><span>3 demos extended</span><span>strict copy scrub</span>
+    </div>
+    <nav class="toc">
+      <a href="#verdicts"><b>01</b> The verdicts</a>
+      <a href="#arch"><b>02</b> New architecture</a>
+      <a href="#pages"><b>03</b> Page-by-page plan</a>
+      <a href="#structure"><b>04</b> Structural changes</a>
+      <a href="#scrub"><b>05</b> Copy scrub manifest</a>
+      <a href="#variations"><b>06</b> Variations layer</a>
+      <a href="#phases"><b>07</b> Execution phases</a>
+      <a href="#calls"><b>08</b> Calls I'm making</a>
+    </nav>
+  </header>
+
+  <!-- ============ 01 VERDICTS ============ -->
+  <section class="sec" id="verdicts" data-screen-label="01 Verdicts">
+    <div class="secnum">01</div>
+    <h2>The verdicts, locked</h2>
+    <p class="intro">From your brand-brain analysis plus your answers. These are now fixed inputs to everything below.</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Feature</th><th>Verdict</th><th>Destination</th></tr></thead>
+      <tbody>
+        <tr><td>Smart Segments</td><td><span class="v cut">CUT — no trace</span></td><td>Erased. The "fire a broadcast" on-ramp dies with it. No roadmap mention anywhere.</td></tr>
+        <tr><td>Lead Source Attribution</td><td><span class="v cut">CUT — no trace</span></td><td>Erased. Content analytics is RevenueExplainer's surface, not SellThinker's.</td></tr>
+        <tr><td>Handoff Prep</td><td><span class="v cut">CUT — no trace</span></td><td>Erased. Team feature on a single-operator product — contradicts the Unified Inbox pillar.</td></tr>
+        <tr><td>Repeat Buyer Intel</td><td><span class="v fold">FOLD</span></td><td><strong>→ Lead Scoring.</strong> "Repeat patterns" becomes a lens on the same buyer profile — page copy + a new demo scene in Emma's story.</td></tr>
+        <tr><td>Catalog Hygiene</td><td><span class="v fold">FOLD — second act</span></td><td><strong>→ Product Catalog.</strong> One page, two acts: the living catalog, then the weekly audit that keeps it honest. Demo rebuilt to tell both.</td></tr>
+        <tr><td>Weekly Conversion Report</td><td><span class="v fold">SPLIT-FOLD</span></td><td><strong>→ Recovery Alerts</strong> (the recovered-vs-leaked tally that closes the loop) <strong>+ CRM Sync</strong> (the Monday summary as your reporting surface).</td></tr>
+        <tr><td>Inbox SLA Timers</td><td><span class="v hold">BACKLOG — whisper only</span></td><td>No page, no nav. Waiting-time awareness appears contextually inside Daily Priority List (copy + demo cue) — framed as ranking input, never "coaching."</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <!-- ============ 02 ARCHITECTURE ============ -->
+  <section class="sec" id="arch" data-screen-label="02 Architecture">
+    <div class="secnum">02</div>
+    <h2>New site architecture</h2>
+    <p class="intro">One tier. Every page is core. The "beyond core" label disappears from the product's vocabulary entirely — nav, footer, eyebrows, homepage grid.</p>
+    <div class="ba">
+      <div class="ba-col">
+        <div class="ba-h">Today — 14 pages, 2 tiers</div>
+        <ul>
+          <li>Unified inbox</li>
+          <li>Conversation stage analysis</li>
+          <li>Daily priority list</li>
+          <li>Lead scoring</li>
+          <li>Recovery alerts</li>
+          <li>Product catalog</li>
+          <li>CRM sync</li>
+          <li class="gone"><span class="d">Smart segments</span></li>
+          <li class="gone"><span class="d">Lead source attribution</span></li>
+          <li class="gone"><span class="d">Inbox SLA timers</span></li>
+          <li class="gone"><span class="d">Handoff prep</span></li>
+          <li class="gone"><span class="d">Repeat buyer intel</span></li>
+          <li class="gone"><span class="d">Catalog hygiene</span></li>
+          <li class="gone"><span class="d">Weekly conversion report</span></li>
+        </ul>
+      </div>
+      <div class="ba-arrow">→</div>
+      <div class="ba-col after">
+        <div class="ba-h">After — 7 pages, 1 tier</div>
+        <ul>
+          <li>Unified inbox</li>
+          <li>Conversation stage analysis</li>
+          <li>Daily priority list <em>+ SLA whisper</em></li>
+          <li class="new">Lead scoring <em>+ repeat patterns</em></li>
+          <li class="new">Product catalog <em>+ hygiene, 2nd act</em></li>
+          <li class="new">Recovery alerts <em>+ weekly tally</em></li>
+          <li class="new">CRM sync <em>+ Monday report</em></li>
+        </ul>
+        <div class="ba-sub">Nav dropdown regroups by job-to-be-done (see §04). Footer collapses to a single Features column. Homepage grid loses its two-group split.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 03 PAGE PLANS ============ -->
+  <section class="sec" id="pages" data-screen-label="03 Page plans">
+    <div class="secnum">03</div>
+    <h2>Page-by-page plan</h2>
+    <p class="intro">Per your call: folds are <strong>woven in</strong> — merged into pillars, steps, outcomes, and FAQs so each page reads as one bigger feature — and every host demo is restructured so the folded capability is a beat in the story, not a footnote. Pages get longer; demos get richer.</p>
+    <div class="scene-key"><i class="k-keep">existing scene</i><i class="k-new">new scene</i><i class="k-amend">amended scene</i></div>
+
+    <!-- Lead scoring -->
+    <article class="page-card">
+      <div class="pc-head"><h3>Lead Scoring</h3><span class="pc-absorbs">absorbs Repeat Buyer Intel</span></div>
+      <div class="pc-body">
+        <div class="pc-block">
+          <h4>The frame</h4>
+          <p>One data model, multiple lenses — exactly as your notes prescribed. The page already claims "person-level profile built from every conversation, every order." Repeat patterns become the proof of that claim, not a separate idea.</p>
+        </div>
+        <div class="pc-block">
+          <h4>Copy weave</h4>
+          <ul>
+            <li><strong>Lede</strong> expands: the profile knows returning buyers' rhythms — close velocity, best window, basket, tone.</li>
+            <li><strong>Pillars 3 → 4:</strong> add "Regulars get treated like regulars" (learned, never entered; pattern-aware; privacy-respectful).</li>
+            <li><strong>Outcomes</strong> gain: "Loyal buyers feel remembered" and "Repeat-buyer LTV becomes a number you can watch."</li>
+            <li><strong>FAQ</strong> gains: two-handle merge, buyer-requested deletion (DPDP/GDPR). Drops the smart-segments tie-in.</li>
+          </ul>
+        </div>
+        <div class="pc-block">
+          <h4>Demo — extend (6 → 7 scenes)</h4>
+          <p>Emma Bose is already a returning buyer in the demo's cast ("three chats, two closes") — the fold is almost pre-written. New scene slots after Conversation history: her profile reveals the pattern panel. Persona + Recs scenes get light amends to reference the patterns.</p>
+          <div class="scenes">
+            <span class="scene">01 Open a profile</span><span class="scene">02 The score</span><span class="scene">03 Conversation history</span><span class="scene new">04 Repeat patterns — closes in 4 msgs · Fridays 8–10pm · ₹5,400 basket · casual tone</span><span class="scene amend">05 Persona</span><span class="scene amend">06 What to send</span><span class="scene">07 Priority position</span>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- Product catalog -->
+    <article class="page-card">
+      <div class="pc-head"><h3>Product Catalog</h3><span class="pc-absorbs">absorbs Catalog Hygiene — promoted to second act</span></div>
+      <div class="pc-body">
+        <div class="pc-block">
+          <h4>The frame</h4>
+          <p>Two acts, one page: <strong>Act I — a catalog that speaks buyer</strong> (aliases, stock-awareness), <strong>Act II — the weekly audit that keeps it honest</strong> (mismatched aliases, stockout intel, demand with no SKU). Hygiene isn't a feature bolted on; it's why the catalog stays trustworthy.</p>
+        </div>
+        <div class="pc-block">
+          <h4>Copy weave</h4>
+          <ul>
+            <li><strong>Title/lede</strong> reframed around the loop: buyers teach the catalog, the audit catches what drifts.</li>
+            <li><strong>Pillars 3 → 5:</strong> existing three + "Closes the catalog-chat loop" + "Demand you don't stock yet becomes a decision."</li>
+            <li><strong>Steps 3 → 5:</strong> Import → Listen → Reuse → <em>Audit (weekly, ranked by revenue impact)</em> → <em>Act (one-click alias/rename/restock approvals — always suggestions, never auto)</em>.</li>
+            <li><strong>FAQ</strong> merges both sets; "handoff summaries" reference in step copy gets scrubbed.</li>
+          </ul>
+        </div>
+        <div class="pc-block">
+          <h4>Demo — rebuild from scratch <span class="tag">new SceneRunner demo</span></h4>
+          <p>Currently a static 3-row mockup — the weakest visual on the site for a page absorbing a feature. Rebuilt as a full scripted demo following demo-principles.md. Cast: the ivory chiffon co-ord + buyer Mira. Salvage the existing alias-chip / stock-pill visual language from Mk_Catalog.</p>
+          <div class="scenes">
+            <span class="scene new">01 "Is the ivory one back?" — buyer language arrives</span><span class="scene new">02 Alias learned — phrase logged against the SKU</span><span class="scene new">03 Stock-aware — "2 left" flags before you over-promise</span><span class="scene new">04 The weekly audit — findings ranked by revenue impact</span><span class="scene new">05 Wanted, but out of stock — 7 chats this week</span><span class="scene new">06 Demand with no SKU — 9 chats asked for sage green</span><span class="scene new">07 One-click fix — approve, rename, mark restocking</span>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- Recovery alerts -->
+    <article class="page-card">
+      <div class="pc-head"><h3>Recovery Alerts</h3><span class="pc-absorbs">absorbs Weekly Conversion Report — the recovery half</span></div>
+      <div class="pc-body">
+        <div class="pc-block">
+          <h4>The frame</h4>
+          <p>The page tells a save-the-sale story but never closes the loop. The report's recovery ledger — what leaked, what got recovered, what it was worth — is the natural epilogue: behavioral loop-closer, exactly the retention hook your notes flagged.</p>
+        </div>
+        <div class="pc-block">
+          <h4>Copy weave</h4>
+          <ul>
+            <li><strong>Pillars 3 → 4:</strong> add "The loop closes every Monday" — recovered vs leaked tally, outcomes not events.</li>
+            <li><strong>Outcomes</strong> gain: "You know what recovery is actually worth, week over week."</li>
+            <li><strong>FAQ</strong> gains the daily-toggle question. Tie-ins scrubbed of smart-segments.</li>
+          </ul>
+        </div>
+        <div class="pc-block">
+          <h4>Demo — extend (6 → 7 scenes)</h4>
+          <p>John's arc currently ends at "Back from the cliff." New closing scene: the Monday tally — his save appears as a line item in the week's ledger. The story gets a denouement.</p>
+          <div class="scenes">
+            <span class="scene">01 Going quiet</span><span class="scene">02 Your store's rhythm</span><span class="scene">03 The recovery board</span><span class="scene">04 Open John's alert</span><span class="scene">05 The opening</span><span class="scene">06 Back from the cliff</span><span class="scene new">07 The Monday tally — 5 recovered · 2 leaked · ₹31K saved</span>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- CRM sync -->
+    <article class="page-card">
+      <div class="pc-head"><h3>CRM Sync</h3><span class="pc-absorbs">absorbs Weekly Conversion Report — the dashboard half</span></div>
+      <div class="pc-body">
+        <div class="pc-block">
+          <h4>The frame</h4>
+          <p>Reframed from "pipes to your sheet" to <strong>your data, your scoreboard</strong>: live sync feeds the sheet all week, and Monday morning the summary reads it back to you with a diagnosis. This is where RevenueExplainer's analytics surface folds into the product story.</p>
+        </div>
+        <div class="pc-block">
+          <h4>Copy weave</h4>
+          <ul>
+            <li><strong>Pillars 3 → 5:</strong> existing three + "Diagnoses, not just numbers" ("Wednesday lost 11 warm chats to slow replies") + "Built for the operator, not the investor."</li>
+            <li><strong>Steps</strong> gain a fourth: Connect → Map → Live sync → <em>Read the Monday summary</em>.</li>
+            <li><strong>FAQ</strong> gains: forward-to-accountant, estimated revenue, daily-vs-weekly cadence.</li>
+          </ul>
+        </div>
+        <div class="pc-block">
+          <h4>Demo — rebuild from scratch <span class="tag">new SceneRunner demo</span></h4>
+          <p>Currently a placeholder (it shows the priority list!). Rebuilt to dramatize data flowing out and insight flowing back. Salvage the Mk_WeeklyReport bar-chart visual as the summary scene's centerpiece.</p>
+          <div class="scenes">
+            <span class="scene new">01 Connect — auth your Sheet in one click</span><span class="scene new">02 Map — SellThinker fields onto your columns</span><span class="scene new">03 Live — a close lands in the sheet 4 seconds later</span><span class="scene new">04 Both ways — mark closed in the sheet, it reflects back</span><span class="scene new">05 Monday lands — closes, leaks, top day, the diagnosis</span><span class="scene new">06 Change next week — three things to try</span>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- Daily priority -->
+    <article class="page-card">
+      <div class="pc-head"><h3>Daily Priority List</h3><span class="pc-absorbs">absorbs the SLA whisper (backlog feature, contextual only)</span></div>
+      <div class="pc-body">
+        <div class="pc-block">
+          <h4>The frame</h4>
+          <p>SLA timers don't exist as a thing you configure — waiting-time awareness is simply one more reason a chat ranks where it does. Framed as ranking input ("waiting 3h in Action Needed"), never as accountability or coaching. Business-hours aware, single-operator voice.</p>
+        </div>
+        <div class="pc-block">
+          <h4>Copy weave</h4>
+          <ul>
+            <li><strong>Pillar amend:</strong> "Ranked by who's closest to buying" gains waiting-cost language — a hot lead that's been waiting climbs.</li>
+            <li><strong>FAQ</strong> gains: "Does it nag me at night?" → business-hours mode, the clock pauses when you do.</li>
+          </ul>
+        </div>
+        <div class="pc-block">
+          <h4>Demo — amend (5 scenes, no new ones)</h4>
+          <div class="scenes">
+            <span class="scene">01 The flood</span><span class="scene">02 It unifies</span><span class="scene">03 Morning brief</span><span class="scene amend">04 Why this one — "waiting 3h" appears among the ranked reasons</span><span class="scene amend">05 Working the list — soft amber waiting chip clears as you reply</span>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- cleanup pages -->
+    <article class="page-card">
+      <div class="pc-head"><h3>Unified Inbox · Conversation Stage Analysis</h3><span class="pc-absorbs">cleanup only</span></div>
+      <div class="pc-body">
+        <div class="pc-block">
+          <ul>
+            <li><strong>Stage Analysis:</strong> lede and pillar both enumerate "SLA timers" as a downstream feature — replaced with the new core set (priority list, scoring, recovery, catalog). Tie-ins re-pointed.</li>
+            <li><strong>Unified Inbox:</strong> tie-in to inbox-sla-timers swapped for product-catalog. Demos untouched — both already tell single-tier stories.</li>
+          </ul>
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <!-- ============ 04 STRUCTURE ============ -->
+  <section class="sec" id="structure" data-screen-label="04 Structural changes">
+    <div class="secnum">04</div>
+    <h2>Structural changes</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Surface</th><th>Change</th></tr></thead>
+      <tbody>
+        <tr><td>Feature registry</td><td><code style="font-family:var(--mono);font-size:12px;">FEATURES</code> in components.jsx becomes a single 7-item list with new one-liners (catalog and CRM descriptions rewritten to carry their folds). <code style="font-family:var(--mono);font-size:12px;">FEATURES.beyond</code> deleted — nav, footer, and homepage all read from the registry, so the tier dies everywhere at once.</td></tr>
+        <tr><td>Nav dropdown</td><td>Two-tier columns replaced by a single panel grouped by job: <strong>"Run the day"</strong> (Unified inbox · Daily priority list · Recovery alerts) and <strong>"The intelligence underneath"</strong> (Stage analysis · Lead scoring · Product catalog · CRM sync). Grouping is exploratory — exposed as a site Tweak (see §06).</td></tr>
+        <tr><td>Footer</td><td>"Core" + "Beyond core" columns collapse into one "Features" column (all 7).</td></tr>
+        <tr><td>Homepage</td><td>Feature grid loses the two-group split; restructured around the same two job groups. All copy referencing cut features removed.</td></tr>
+        <tr><td>Product tour</td><td>page-product.jsx audited and restructured to walk the 7-page set; any beyond-core chapter content folds into the matching core chapter.</td></tr>
+        <tr><td>Pricing / Audit</td><td>Swept for feature-list mentions of cut features; updated to the new set.</td></tr>
+        <tr><td>Feature template</td><td>page-feature.jsx: dead mockup cases removed (Mk_Segments, Mk_Profile is repurposed into the scoring demo's pattern panel); pillar grid taught to handle 4–5 items gracefully (2×2 / 2+3 wrap).</td></tr>
+        <tr><td>Deletions</td><td>7 HTML files deleted outright: smart-segments, lead-source-attribution, inbox-sla-timers, handoff-prep, repeat-buyer-intel, catalog-hygiene, weekly-conversion-report. Their FEATURE_CONTENT entries deleted. Every tie-in array re-pointed to live pages.</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <!-- ============ 05 SCRUB ============ -->
+  <section class="sec" id="scrub" data-screen-label="05 Copy scrub">
+    <div class="secnum">05</div>
+    <h2>Strict copy scrub — what dies site-wide</h2>
+    <p class="intro">Per the moat thesis: SellThinker reads, scores, and alerts — it never acts in bulk, never sends, never assumes a team. Found in the current codebase:</p>
+    <div class="scrub">
+      <div class="scrub-row"><code>"fire a broadcast (coming)"</code><span>Dies with Smart Segments. No replacement.</span></div>
+      <div class="scrub-row"><code>"Re-engagement campaigns target buyers"</code><span>Dies with Smart Segments. "Campaign" banned site-wide.</span></div>
+      <div class="scrub-row"><code>"Bulk-open, export, or hand off to a teammate"</code><span>Dies with Smart Segments.</span></div>
+      <div class="scrub-row"><code>"teammate" / "hand off" / "team tier"</code><span>All instances die with Handoff Prep + SLA Timers pages. Remaining voice: founder, operator, Future-You.</span></div>
+      <div class="scrub-row"><code>"Aliases power search, recovery suggestions, and handoff summaries"</code><span>Product Catalog step copy — rewritten without the handoff reference.</span></div>
+      <div class="scrub-row"><code>"coaching" / "accountability" framing</code><span>SLA whisper in Daily Priority is ranking language only.</span></div>
+      <div class="scrub-row"><code>"Drop announcements become targeted"</code><span>Repeat-buyer outcome that implies bulk messaging — does not survive the fold into Lead Scoring.</span></div>
+    </div>
+    <p class="intro" style="margin-top:16px;">Final pass: grep the whole site for <em>broadcast, campaign, bulk, teammate, hand off, team</em> after all folds land — including demo scene copy and the lead drawer.</p>
+  </section>
+
+  <!-- ============ 06 VARIATIONS ============ -->
+  <section class="sec" id="variations" data-screen-label="06 Variations">
+    <div class="secnum">06</div>
+    <h2>Variations layer — your exploration axes</h2>
+    <p class="intro">You asked to explore options on demo aesthetics, product UX, and site UX. Rather than forking files, every page gets a small Tweaks panel with three axes (built on the shared tweaks scaffold, persisted, site-wide):</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Axis</th><th>Options</th></tr></thead>
+      <tbody>
+        <tr><td>Demo aesthetic</td><td><strong>A — Browser chrome</strong> (current DeviceFrame) · <strong>B — Bare app card</strong> (frameless, floating shadow, more product-forward) · <strong>C — Dark stage</strong> (demo on an ink canvas, UI glows).</td></tr>
+        <tr><td>Product UX voice</td><td><strong>A — Callout cards</strong> (current floating explainers) · <strong>B — Caption rail</strong> (the "so what" lives in a fixed line under the frame — calmer, doc-like).</td></tr>
+        <tr><td>Site UX</td><td><strong>A — Grouped nav</strong> (two job groups) · <strong>B — Flat nav</strong> (single 7-item column) — plus the existing accent-color tweak kept as-is.</td></tr>
+      </tbody>
+    </table></div>
+    <p class="intro" style="margin-top:16px;">These ship in Phase 6, after the folds are stable — so you compare variations of the <em>new</em> site, not the old one.</p>
+  </section>
+
+  <!-- ============ 07 PHASES ============ -->
+  <section class="sec" id="phases" data-screen-label="07 Phases">
+    <div class="secnum">07</div>
+    <h2>Execution phases</h2>
+    <div class="phases">
+      <div class="phase"><div class="ph-n">1</div><div><h3>Registry + content rewrite</h3><p>Single-tier FEATURES list; rewrite the five host-page entries in feature-content.js (woven pillars/steps/outcomes/FAQs); delete the seven dead entries; re-point every tie-in.</p><div class="ph-files">components.jsx · feature-content.js</div></div></div>
+      <div class="phase"><div class="ph-n">2</div><div><h3>Shell + template + deletions</h3><p>New nav dropdown and footer; feature template handles 4–5 pillars; dead mockups removed; seven orphan HTML files deleted. Site is link-clean from here on.</p><div class="ph-files">shell.jsx · page-feature.jsx · 7 × *.html</div></div></div>
+      <div class="phase"><div class="ph-n">3</div><div><h3>Demo work — the heavy lift</h3><p>Extend Lead Scoring (+Repeat patterns) and Recovery (+Monday tally); amend Daily Priority (waiting cues); rebuild Product Catalog and CRM Sync demos from scratch per the scene arcs in §03. Each verified at reduced-motion p=1.</p><div class="ph-files">demo-lead-scoring · demo-recovery-intelligence · demo-daily-priority · demo-product-catalog (new) · demo-crm-sync (new)</div></div></div>
+      <div class="phase"><div class="ph-n">4</div><div><h3>Homepage + product tour restructure</h3><p>Single-tier grid with job grouping; product tour walks the 7-page set; CTAs and lead-drawer demo links re-checked.</p><div class="ph-files">page-home.jsx · page-product.jsx</div></div></div>
+      <div class="phase"><div class="ph-n">5</div><div><h3>Strict scrub sweep</h3><p>Site-wide grep + manual pass for banned vocabulary (§05), including pricing, audit, demo copy, FAQ answers, lead drawer.</p><div class="ph-files">all</div></div></div>
+      <div class="phase"><div class="ph-n">6</div><div><h3>Variations layer</h3><p>Tweaks panel with the three exploration axes wired through DeviceFrame, SceneRunner, and the nav.</p><div class="ph-files">tweaks scaffold + shell.jsx + scene-runner.jsx</div></div></div>
+      <div class="phase"><div class="ph-n">7</div><div><h3>QA</h3><p>Every nav/footer/tie-in link resolves; no console errors on any page; reduced-motion end-states readable; mobile nav; both lead-drawer modes.</p><div class="ph-files">verification pass</div></div></div>
+    </div>
+    <p class="note">Sizing: Phases 1–2 land together in one pass. Phase 3 is the bulk of the work — the two demo rebuilds are each comparable to the original Recovery demo build. Expect the full plan to land across roughly three working passes, with the site reviewable (and link-clean) after the first.</p>
+  </section>
+
+  <!-- ============ 08 CALLS ============ -->
+  <section class="sec" id="calls" data-screen-label="08 Calls">
+    <div class="secnum">08</div>
+    <h2>Calls I'm making — veto anytime</h2>
+    <div class="calls">
+      <div class="call"><strong>SLA whisper lives in Daily Priority only.</strong> It's a ranking signal there; putting it in Unified Inbox too would re-create the redundancy your notes flagged.</div>
+      <div class="call"><strong>Weekly report split:</strong> recovered/leaked ledger → Recovery Alerts (story epilogue); closes/diagnosis/Monday email → CRM Sync (reporting surface). The "top source" metric dies with attribution — no orphaned mentions.</div>
+      <div class="call"><strong>Page names stay stable:</strong> "Product Catalog" and "CRM Sync" keep their names (URLs and nav muscle-memory intact); their ledes and one-liners carry the expanded scope. No "Catalog + Hygiene" compound naming.</div>
+      <div class="call"><strong>Nav grouping</strong> defaults to "Run the day / The intelligence underneath," with flat as a Tweak — so you can feel both rather than pick blind.</div>
+      <div class="call"><strong>Mk_Profile's visual</strong> (the repeat-buyer stat card) is salvaged as the basis of the new Lead Scoring demo scene rather than thrown away — it's already on-brand.</div>
+    </div>
+    <p class="intro" style="margin-top:28px;">Reply "go" (or veto specific calls) and I'll start with Phases 1–2.</p>
+  </section>
+
+</div>
+</body>
+</html>

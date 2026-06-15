@@ -1,0 +1,397 @@
+/* =========================================================================
+   SellThinker — THEME / TWEAK LAYER
+   Loaded LAST (after styles.css, app.css, typography.css).
+
+   Everything here is keyed off data-* attributes on <html>. With NO attributes
+   present the cascade is inert — the site renders exactly as before. Each knob
+   is orthogonal so they compose freely:
+
+     data-theme   color palette / canvas          (12 options)
+     data-accent  brand/primary hue               (10 options)
+     data-bg      canvas treatment                (glow·mesh·flat·grid·photo)
+     data-surface card material                   (elevated·flat·glass)
+     data-radius  corner scale                    (sharp·soft·round·pill)
+     data-shadow  elevation depth                 (none·soft·deep)
+     data-btn     button style                    (solid·outline·pill·square)
+     data-rhythm  section rhythm                  (plain·alt·bordered·blocks)
+     data-hero    home hero layout                (standard·centered·reversed)
+     data-cards   card density                    (compact·cozy·roomy)
+     (data-font / data-tracking owned by typography.css — untouched)
+   ========================================================================= */
+
+/* Score chips re-tint: the brand-neutral "cold / payment" family follows the
+   active accent (mixed toward black so it stays legible on any light canvas);
+   hot=urgent / warm / ready stay universal traffic semantics. */
+.chip-score-cold,
+.sc-cold {
+  color: color-mix(in oklab, var(--brand-primary), black 28%);
+  background: var(--brand-primary-soft);
+  border-color: var(--brand-primary-ring);
+}
+.badge-state-paid,
+.st-payment {
+  color: color-mix(in oklab, var(--brand-primary), black 26%);
+  background: var(--brand-primary-soft);
+  border-color: var(--brand-primary-ring);
+}
+
+/* =========================================================================
+   1 — COLOR THEMES  (light only)
+   Each sets canvas + surfaces + borders + text + a grid-line tint.
+   --grid-line is a new token consumed by data-bg="grid" and the hero grid.
+   ========================================================================= */
+:root { --grid-line: oklch(0.30 0.05 280 / 5%); }
+
+[data-theme="cream"] {
+  --bg-base: oklch(0.985 0.008 80);   --bg-surface: oklch(1 0 0);
+  --bg-muted: oklch(0.96 0.012 80);   --bg-surface-2: oklch(0.975 0.012 80);
+  --bg-surface-3: oklch(0.95 0.018 80); --bg-elevated: oklch(1 0 0);
+  --border-subtle: oklch(0.30 0.05 280 / 12%); --border-strong: oklch(0.30 0.05 280 / 20%);
+  --text-primary: oklch(0.24 0.03 270); --text-secondary: oklch(0.46 0.025 270); --text-muted: oklch(0.58 0.02 270);
+  --grid-line: oklch(0.30 0.05 280 / 5%);
+}
+[data-theme="lavender"] {
+  --bg-base: oklch(0.975 0.012 290); --bg-surface: oklch(1 0 0);
+  --bg-muted: oklch(0.955 0.016 290); --bg-surface-2: oklch(0.968 0.016 290);
+  --bg-surface-3: oklch(0.94 0.022 290); --bg-elevated: oklch(1 0 0);
+  --border-subtle: oklch(0.40 0.08 290 / 13%); --border-strong: oklch(0.40 0.08 290 / 22%);
+  --text-primary: oklch(0.26 0.04 290); --text-secondary: oklch(0.47 0.03 290); --text-muted: oklch(0.60 0.025 290);
+  --grid-line: oklch(0.45 0.10 290 / 6%);
+}
+[data-theme="sky"] {
+  --bg-base: oklch(0.975 0.014 235); --bg-surface: oklch(1 0 0);
+  --bg-muted: oklch(0.955 0.018 235); --bg-surface-2: oklch(0.967 0.018 235);
+  --bg-surface-3: oklch(0.94 0.024 235); --bg-elevated: oklch(1 0 0);
+  --border-subtle: oklch(0.42 0.08 240 / 13%); --border-strong: oklch(0.42 0.08 240 / 22%);
+  --text-primary: oklch(0.26 0.04 250); --text-secondary: oklch(0.46 0.03 245); --text-muted: oklch(0.59 0.025 245);
+  --grid-line: oklch(0.48 0.10 240 / 6%);
+}
+[data-theme="mint"] {
+  --bg-base: oklch(0.975 0.014 165); --bg-surface: oklch(1 0 0);
+  --bg-muted: oklch(0.955 0.018 165); --bg-surface-2: oklch(0.967 0.018 165);
+  --bg-surface-3: oklch(0.94 0.024 165); --bg-elevated: oklch(1 0 0);
+  --border-subtle: oklch(0.42 0.07 175 / 14%); --border-strong: oklch(0.42 0.07 175 / 24%);
+  --text-primary: oklch(0.25 0.03 180); --text-secondary: oklch(0.45 0.025 175); --text-muted: oklch(0.58 0.02 175);
+  --grid-line: oklch(0.48 0.09 170 / 6%);
+}
+[data-theme="porcelain"] {
+  --bg-base: oklch(0.985 0.002 250); --bg-surface: oklch(1 0 0);
+  --bg-muted: oklch(0.96 0.003 250); --bg-surface-2: oklch(0.975 0.003 250);
+  --bg-surface-3: oklch(0.945 0.004 250); --bg-elevated: oklch(1 0 0);
+  --border-subtle: oklch(0.30 0.02 260 / 12%); --border-strong: oklch(0.30 0.02 260 / 20%);
+  --text-primary: oklch(0.22 0.01 260); --text-secondary: oklch(0.45 0.008 260); --text-muted: oklch(0.58 0.006 260);
+  --grid-line: oklch(0.30 0.02 260 / 5%);
+}
+[data-theme="sand"] {
+  --bg-base: oklch(0.955 0.022 75); --bg-surface: oklch(0.987 0.012 80);
+  --bg-muted: oklch(0.93 0.028 70); --bg-surface-2: oklch(0.945 0.026 72);
+  --bg-surface-3: oklch(0.91 0.032 70); --bg-elevated: oklch(0.987 0.012 80);
+  --border-subtle: oklch(0.30 0.04 60 / 15%); --border-strong: oklch(0.30 0.04 60 / 26%);
+  --text-primary: oklch(0.22 0.03 55); --text-secondary: oklch(0.40 0.03 55); --text-muted: oklch(0.52 0.025 55);
+  --grid-line: oklch(0.32 0.04 60 / 7%);
+}
+[data-theme="blush"] {
+  --bg-base: oklch(0.975 0.014 20); --bg-surface: oklch(1 0 0);
+  --bg-muted: oklch(0.955 0.02 20); --bg-surface-2: oklch(0.967 0.02 20);
+  --bg-surface-3: oklch(0.94 0.026 20); --bg-elevated: oklch(1 0 0);
+  --border-subtle: oklch(0.42 0.07 20 / 13%); --border-strong: oklch(0.42 0.07 20 / 22%);
+  --text-primary: oklch(0.26 0.04 20); --text-secondary: oklch(0.46 0.03 18); --text-muted: oklch(0.59 0.025 18);
+  --grid-line: oklch(0.48 0.09 20 / 6%);
+}
+[data-theme="sage"] {
+  --bg-base: oklch(0.945 0.02 130); --bg-surface: oklch(0.985 0.01 120);
+  --bg-muted: oklch(0.92 0.026 130); --bg-surface-2: oklch(0.935 0.024 128);
+  --bg-surface-3: oklch(0.90 0.03 130); --bg-elevated: oklch(0.985 0.01 120);
+  --border-subtle: oklch(0.32 0.04 130 / 15%); --border-strong: oklch(0.32 0.04 130 / 26%);
+  --text-primary: oklch(0.24 0.03 135); --text-secondary: oklch(0.42 0.025 130); --text-muted: oklch(0.54 0.02 130);
+  --grid-line: oklch(0.34 0.05 130 / 7%);
+}
+[data-theme="slate"] {
+  --bg-base: oklch(0.95 0.008 250); --bg-surface: oklch(0.98 0.005 250);
+  --bg-muted: oklch(0.92 0.01 250); --bg-surface-2: oklch(0.935 0.009 250);
+  --bg-surface-3: oklch(0.90 0.012 250); --bg-elevated: oklch(0.98 0.005 250);
+  --border-subtle: oklch(0.30 0.03 255 / 15%); --border-strong: oklch(0.30 0.03 255 / 26%);
+  --text-primary: oklch(0.24 0.02 260); --text-secondary: oklch(0.42 0.018 255); --text-muted: oklch(0.55 0.015 255);
+  --grid-line: oklch(0.35 0.03 255 / 7%);
+}
+[data-theme="apricot"] {
+  --bg-base: oklch(0.975 0.018 60); --bg-surface: oklch(1 0 0);
+  --bg-muted: oklch(0.955 0.024 55); --bg-surface-2: oklch(0.967 0.024 58);
+  --bg-surface-3: oklch(0.94 0.03 55); --bg-elevated: oklch(1 0 0);
+  --border-subtle: oklch(0.38 0.07 50 / 14%); --border-strong: oklch(0.38 0.07 50 / 24%);
+  --text-primary: oklch(0.25 0.04 45); --text-secondary: oklch(0.45 0.035 45); --text-muted: oklch(0.58 0.03 45);
+  --grid-line: oklch(0.48 0.10 50 / 7%);
+}
+[data-theme="stone"] {
+  --bg-base: oklch(0.96 0.004 60); --bg-surface: oklch(0.99 0.003 70);
+  --bg-muted: oklch(0.935 0.005 60); --bg-surface-2: oklch(0.95 0.004 65);
+  --bg-surface-3: oklch(0.915 0.006 60); --bg-elevated: oklch(0.99 0.003 70);
+  --border-subtle: oklch(0.28 0.01 60 / 15%); --border-strong: oklch(0.28 0.01 60 / 26%);
+  --text-primary: oklch(0.22 0.008 60); --text-secondary: oklch(0.42 0.006 60); --text-muted: oklch(0.55 0.005 60);
+  --grid-line: oklch(0.30 0.01 60 / 6%);
+}
+[data-theme="contrast"] {
+  --bg-base: oklch(0.995 0 0); --bg-surface: oklch(1 0 0);
+  --bg-muted: oklch(0.955 0 0); --bg-surface-2: oklch(0.97 0 0);
+  --bg-surface-3: oklch(0.945 0 0); --bg-elevated: oklch(1 0 0);
+  --border-subtle: oklch(0.20 0 0 / 13%); --border-strong: oklch(0.20 0 0 / 22%);
+  --text-primary: oklch(0.16 0 0); --text-secondary: oklch(0.40 0 0); --text-muted: oklch(0.55 0 0);
+  --grid-line: oklch(0.20 0 0 / 5%);
+}
+
+/* =========================================================================
+   2 — ACCENTS  (brand-primary hue). soft/ring auto-derive via the
+   :root[data-accent] rule in styles.css. Light accents get dark on-brand text.
+   ========================================================================= */
+[data-accent="indigo"]  { --brand-primary: oklch(0.56 0.18 275); --brand-primary-hover: oklch(0.50 0.19 275); }
+[data-accent="violet"]  { --brand-primary: oklch(0.56 0.20 300); --brand-primary-hover: oklch(0.50 0.21 300); }
+[data-accent="blue"]    { --brand-primary: oklch(0.56 0.16 250); --brand-primary-hover: oklch(0.50 0.17 250); }
+[data-accent="teal"]    { --brand-primary: oklch(0.60 0.12 200); --brand-primary-hover: oklch(0.54 0.13 200); }
+[data-accent="forest"]  { --brand-primary: oklch(0.56 0.13 162); --brand-primary-hover: oklch(0.50 0.14 162); }
+[data-accent="lime"]    { --brand-primary: oklch(0.80 0.19 128); --brand-primary-hover: oklch(0.74 0.20 128); --text-on-brand: oklch(0.22 0.04 130); }
+[data-accent="coral"]   { --brand-primary: oklch(0.64 0.19 32);  --brand-primary-hover: oklch(0.58 0.20 32); }
+[data-accent="amber"]   { --brand-primary: oklch(0.76 0.16 65);  --brand-primary-hover: oklch(0.70 0.17 65);  --text-on-brand: oklch(0.24 0.04 60); }
+[data-accent="magenta"] { --brand-primary: oklch(0.58 0.22 350); --brand-primary-hover: oklch(0.52 0.23 350); }
+[data-accent="ink"]     { --brand-primary: oklch(0.28 0.03 270); --brand-primary-hover: oklch(0.20 0.02 270); }
+
+/* =========================================================================
+   3 — BACKGROUND TREATMENTS
+   glow = default (no rules; home hero keeps its baked glow + flat body).
+   ========================================================================= */
+
+/* mesh — pastel cloud blobs in accent + warm hues, fixed across the whole site */
+[data-bg="mesh"] body {
+  background:
+    radial-gradient(58% 48% at 14% 4%,  color-mix(in oklab, var(--brand-primary) 24%, transparent), transparent 62%),
+    radial-gradient(52% 42% at 92% 0%,  color-mix(in oklab, var(--accent-warm) 22%, transparent), transparent 60%),
+    radial-gradient(54% 60% at 78% 96%, color-mix(in oklab, var(--brand-primary) 14%, transparent), transparent 62%),
+    var(--bg-base);
+  background-attachment: fixed;
+}
+[data-bg="mesh"] .home-hero,
+[data-bg="mesh"] .hero { background: transparent !important; }
+[data-bg="mesh"] .hh-grid-bg { display: none; }
+[data-bg="mesh"] .hero::before { opacity: 0.4; }
+
+/* flat — solid canvas, all glow/grid/glow-aura stripped */
+[data-bg="flat"] body { background: var(--bg-base); }
+[data-bg="flat"] .home-hero,
+[data-bg="flat"] .hero { background: var(--bg-base) !important; }
+[data-bg="flat"] .hh-grid-bg,
+[data-bg="flat"] .hh-glow,
+[data-bg="flat"] .hero::before,
+[data-bg="flat"] .hero::after { display: none !important; }
+
+/* grid — engineering grid across the whole page */
+[data-bg="grid"] body {
+  background-color: var(--bg-base);
+  background-image:
+    linear-gradient(var(--grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+  background-size: 40px 40px;
+  background-attachment: fixed;
+}
+[data-bg="grid"] .home-hero,
+[data-bg="grid"] .hero { background: transparent !important; }
+[data-bg="grid"] .hh-grid-bg { opacity: 1; }
+
+/* photo — hero becomes a photographic placeholder zone. We flip the COPY column
+   to light text only (not the whole hero) so the floating app-mock keeps its own
+   dark-on-light text and stays readable, exactly like the Binca / food refs. */
+[data-bg="photo"] .home-hero,
+[data-bg="photo"] .hero {
+  background:
+    linear-gradient(180deg, oklch(0.28 0.02 250 / 0.55), oklch(0.16 0.02 250 / 0.82)),
+    repeating-linear-gradient(135deg, oklch(0.44 0.015 250) 0 22px, oklch(0.39 0.015 250) 22px 44px) !important;
+  position: relative;
+}
+[data-bg="photo"] .hh-copy,
+[data-bg="photo"] .hh-copy .h-hero,
+[data-bg="photo"] .hh-copy .lede,
+[data-bg="photo"] .hh-copy .hh-trust,
+[data-bg="photo"] .hero > .container .h-hero,
+[data-bg="photo"] .hero > .container .h-feat,
+[data-bg="photo"] .hero > .container .lede { color: oklch(0.97 0 0); }
+[data-bg="photo"] .hh-copy .h-hero span:not(.hh-underline) { color: oklch(0.82 0 0) !important; }
+[data-bg="photo"] .hh-trust .sep { color: oklch(1 0 0 / 40%); }
+[data-bg="photo"] .pill-eyebrow {
+  background: oklch(1 0 0 / 12%); color: oklch(0.95 0 0);
+  border-color: oklch(1 0 0 / 25%);
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); box-shadow: none;
+}
+[data-bg="photo"] .home-hero::after,
+[data-bg="photo"] .hero::after {
+  content: "HERO IMAGE";
+  position: absolute; top: 18px; right: 24px; z-index: 1;
+  font-family: var(--f-mono); font-size: 10px; letter-spacing: 0.22em;
+  color: oklch(1 0 0 / 38%); pointer-events: none;
+}
+[data-bg="photo"] .hh-grid-bg { opacity: 0.12; }
+[data-bg="photo"] .hh-glow { opacity: 0.5; }
+
+/* =========================================================================
+   4 — SURFACE MATERIAL
+   Selector group = every "card-like" surface across the site.
+   ========================================================================= */
+
+/* flat — no shadow, sits on the canvas tone, hairline border only */
+[data-surface="flat"] .card,
+[data-surface="flat"] .op-card,
+[data-surface="flat"] .day-card,
+[data-surface="flat"] .fg-card,
+[data-surface="flat"] .feature-tile,
+[data-surface="flat"] .pstrip-card,
+[data-surface="flat"] .mock-chat,
+[data-surface="flat"] .device-frame,
+[data-surface="flat"] .alert-card {
+  background: var(--bg-muted);
+  box-shadow: none !important;
+}
+
+/* glass — frosted translucent (pairs with mesh / photo backgrounds) */
+[data-surface="glass"] .card,
+[data-surface="glass"] .op-card,
+[data-surface="glass"] .day-card,
+[data-surface="glass"] .fg-card,
+[data-surface="glass"] .feature-tile,
+[data-surface="glass"] .pstrip-card,
+[data-surface="glass"] .mock-chat,
+[data-surface="glass"] .device-frame,
+[data-surface="glass"] .alert-card {
+  background: color-mix(in oklab, var(--bg-surface) 55%, transparent);
+  -webkit-backdrop-filter: blur(16px) saturate(150%);
+  backdrop-filter: blur(16px) saturate(150%);
+  border-color: oklch(1 0 0 / 45%);
+  box-shadow: 0 1px 0 oklch(1 0 0 / 50%) inset, var(--shadow-md);
+}
+
+/* =========================================================================
+   5 — CORNER RADIUS  (global scale; buttons can be re-shaped by data-btn)
+   ========================================================================= */
+[data-radius="sharp"] { --r-sm: 2px;  --r-md: 3px;  --r-lg: 4px;  --r-xl: 6px;  --r-pill: 6px; }
+[data-radius="soft"]  { --r-sm: 8px;  --r-md: 11px; --r-lg: 14px; --r-xl: 20px; --r-pill: 999px; }
+[data-radius="round"] { --r-sm: 12px; --r-md: 16px; --r-lg: 22px; --r-xl: 28px; --r-pill: 999px; }
+[data-radius="pill"]  { --r-sm: 16px; --r-md: 22px; --r-lg: 30px; --r-xl: 40px; --r-pill: 999px; }
+
+/* =========================================================================
+   6 — SHADOW DEPTH
+   ========================================================================= */
+[data-shadow="none"] {
+  --shadow-sm: none; --shadow-md: none; --shadow-lg: none; --shadow-xl: none;
+}
+[data-shadow="deep"] {
+  --shadow-sm: 0 2px 6px -2px oklch(0.20 0.03 270 / 14%);
+  --shadow-md: 0 12px 28px -10px oklch(0.20 0.03 270 / 22%);
+  --shadow-lg: 0 26px 60px -18px oklch(0.20 0.03 270 / 30%), 0 10px 24px -12px oklch(0.20 0.03 270 / 18%);
+  --shadow-xl: 0 40px 90px -28px oklch(0.20 0.03 270 / 36%), 0 14px 36px -14px oklch(0.20 0.03 270 / 22%);
+}
+
+/* =========================================================================
+   7 — BUTTON STYLE
+   Targets primary buttons across the site (.btn-primary, .btn-primary-lg).
+   solid = default. outline / pill / square override.
+   ========================================================================= */
+[data-btn="outline"] .btn-primary,
+[data-btn="outline"] .btn-primary-lg {
+  background: transparent;
+  color: var(--brand-primary);
+  border: 1.5px solid var(--brand-primary);
+  box-shadow: none;
+}
+[data-btn="outline"] .btn-primary:hover,
+[data-btn="outline"] .btn-primary-lg:hover {
+  background: var(--brand-primary);
+  color: var(--text-on-brand);
+  filter: none;
+}
+[data-btn="pill"] .btn,
+[data-btn="pill"] .btn-primary-lg,
+[data-btn="pill"] .btn-ghost-lg { border-radius: 999px; }
+
+[data-btn="square"] .btn,
+[data-btn="square"] .btn-primary-lg,
+[data-btn="square"] .btn-ghost-lg { border-radius: 2px; }
+
+/* =========================================================================
+   8 — SECTION RHYTHM
+   plain = default. alternating tints / hairline dividers / bold inverted blocks.
+   ========================================================================= */
+
+/* alternating — give the tinted sections a stronger surface, lift the rest */
+[data-rhythm="alt"] .surf-tint {
+  background: color-mix(in oklab, var(--bg-surface-3) 70%, var(--bg-base));
+}
+
+/* bordered — kill background tints, lean on crisp dividers */
+[data-rhythm="bordered"] .surf-tint { background: var(--bg-base); }
+[data-rhythm="bordered"] .sec,
+[data-rhythm="bordered"] .sec-lg,
+[data-rhythm="bordered"] .bdr-b { border-bottom: 1px solid var(--border-strong); }
+
+/* blocks — invert the tinted sections into bold dark blocks (Silverpoint feel).
+   Re-declaring the text/surface tokens ON the section flips every child via
+   inheritance, so nothing else needs to know. */
+[data-rhythm="blocks"] .surf-tint {
+  --block-bg: oklch(0.22 0.015 270);               /* ink (default) */
+  --bg-base: var(--block-bg);
+  --bg-surface:   color-mix(in oklab, var(--block-bg), white 6%);
+  --bg-surface-2: color-mix(in oklab, var(--block-bg), white 9%);
+  --bg-surface-3: color-mix(in oklab, var(--block-bg), white 12%);
+  --text-primary: oklch(0.97 0 0);
+  --text-secondary: oklch(0.82 0.012 270);
+  --text-muted: oklch(0.66 0.012 270);
+  --border-subtle: oklch(1 0 0 / 12%);
+  --border-strong: oklch(1 0 0 / 22%);
+  background: var(--bg-base);
+  color: var(--text-primary);
+}
+/* Block-tone sub-control (only meaningful while data-rhythm="blocks") */
+[data-rhythm="blocks"][data-block="charcoal"] .surf-tint { --block-bg: oklch(0.19 0 0); --text-secondary: oklch(0.82 0 0); --text-muted: oklch(0.64 0 0); }
+[data-rhythm="blocks"][data-block="espresso"] .surf-tint { --block-bg: oklch(0.235 0.028 48); --text-secondary: oklch(0.84 0.02 60); --text-muted: oklch(0.66 0.02 60); }
+[data-rhythm="blocks"][data-block="accent"] .surf-tint   { --block-bg: color-mix(in oklab, var(--brand-primary), black 34%); --text-secondary: oklch(0.86 0.02 270); --text-muted: oklch(0.70 0.02 270); }
+
+/* =========================================================================
+   9 — HOME HERO LAYOUT
+   ========================================================================= */
+[data-hero="centered"] .hh-grid {
+  grid-template-columns: 1fr;
+  justify-items: center;
+  text-align: center;
+  gap: 48px;
+}
+[data-hero="centered"] .hh-copy { max-width: 46rem; }
+[data-hero="centered"] .hh-ctas,
+[data-hero="centered"] .hh-trust { justify-content: center; }
+[data-hero="centered"] .hh-copy .lede { margin-left: auto; margin-right: auto; }
+[data-hero="centered"] .hh-visual { width: 100%; max-width: 760px; }
+
+[data-hero="reversed"] .hh-grid { direction: rtl; }
+[data-hero="reversed"] .hh-grid > * { direction: ltr; }
+
+/* =========================================================================
+   10 — CARD DENSITY
+   ========================================================================= */
+[data-cards="compact"] {
+  --card-p: 18px;
+}
+[data-cards="compact"] .op-card,
+[data-cards="compact"] .day-card { padding: 20px; }
+[data-cards="compact"] .fg-card  { padding: 14px; }
+[data-cards="compact"] .feature-tile { padding: 16px; min-height: 140px; }
+[data-cards="compact"] .op-grid,
+[data-cards="compact"] .day-grid { gap: 16px; }
+[data-cards="compact"] .day-grid { gap: 1px; } /* hairline grid stays hairline */
+
+[data-cards="roomy"] {
+  --card-p: 40px;
+}
+[data-cards="roomy"] .op-card { padding: 36px; }
+[data-cards="roomy"] .day-card { padding: 44px; }
+[data-cards="roomy"] .fg-card  { padding: 28px; }
+[data-cards="roomy"] .feature-tile { padding: 32px; min-height: 196px; }
+[data-cards="roomy"] .op-grid { gap: 32px; }
+
+/* =========================================================================
+   Reduced-motion already handled in styles.css. Glass + photo gracefully
+   degrade where backdrop-filter is unsupported (solid fallback via color-mix).
+   ========================================================================= */

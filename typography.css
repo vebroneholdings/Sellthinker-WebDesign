@@ -1,0 +1,155 @@
+/* =========================================================================
+   SellThinker — typography upgrade layer
+   Loaded after styles.css + app.css on all pages.
+   Default: Sora (premium/refined) + tight letter-spacing.
+   Alternates switchable via tweaks panel (data attributes on <html>).
+   ========================================================================= */
+
+/* =========================================================================
+   Font family tokens — default: Sora
+   ========================================================================= */
+
+:root {
+  --f-display: "Sora", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --f-body:    "Sora", ui-sans-serif, system-ui, -apple-system, sans-serif;
+}
+
+/* Tweak option 1 — geometric, rounded (GT Walsheim feel) */
+[data-font="outfit"] {
+  --f-display: "Outfit", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --f-body:    "Outfit", ui-sans-serif, system-ui, -apple-system, sans-serif;
+}
+
+/* Tweak option 2 — warmer, humanist */
+[data-font="figtree"] {
+  --f-display: "Figtree", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --f-body:    "Figtree", ui-sans-serif, system-ui, -apple-system, sans-serif;
+}
+
+/* =========================================================================
+   Letter-spacing scale — default: tight
+   Consistent negative tracking across all text sizes.
+   Premium editorial feel — larger text gets more, body text a whisper.
+   ========================================================================= */
+
+:root {
+  --ls-xl:      -0.040em;  /* hero / display XL */
+  --ls-lg:      -0.034em;  /* display LG, h-hero, h-feat */
+  --ls-md:      -0.028em;  /* display MD, h-sec, section heads */
+  --ls-sm:      -0.022em;  /* display SM, card titles */
+  --ls-body-lg: -0.014em;  /* large body / lede */
+  --ls-body-md: -0.012em;  /* regular body */
+  --ls-body-sm: -0.010em;  /* small body, captions */
+  --ls-ui:      -0.010em;  /* buttons, labels */
+}
+
+/* Tweak: Normal — subtle premium, less editorial */
+[data-tracking="normal"] {
+  --ls-xl:      -0.028em;
+  --ls-lg:      -0.024em;
+  --ls-md:      -0.020em;
+  --ls-sm:      -0.016em;
+  --ls-body-lg: -0.010em;
+  --ls-body-md: -0.008em;
+  --ls-body-sm: -0.005em;
+  --ls-ui:      -0.005em;
+}
+
+/* Tweak: Loose — near-zero, airy */
+[data-tracking="loose"] {
+  --ls-xl:       0.000em;
+  --ls-lg:      -0.008em;
+  --ls-md:      -0.006em;
+  --ls-sm:      -0.004em;
+  --ls-body-lg:  0.000em;
+  --ls-body-md:  0.000em;
+  --ls-body-sm:  0.000em;
+  --ls-ui:       0.000em;
+}
+
+/* =========================================================================
+   Base body
+   ========================================================================= */
+
+body {
+  font-feature-settings: "ss01";
+  letter-spacing: var(--ls-body-md);
+}
+
+/* =========================================================================
+   Display scale — weight + tracking
+   ========================================================================= */
+
+.t-display-xl,
+.t-display-lg,
+.t-display-md,
+.t-display-sm { font-weight: 500; }
+
+.t-display-xl { letter-spacing: var(--ls-xl); }
+.t-display-lg { letter-spacing: var(--ls-lg); }
+.t-display-md { letter-spacing: var(--ls-md); }
+.t-display-sm { letter-spacing: var(--ls-sm); }
+
+/* =========================================================================
+   Body scale — tracking
+   ========================================================================= */
+
+.t-body-lg { letter-spacing: var(--ls-body-lg); }
+.t-body-md { letter-spacing: var(--ls-body-md); }
+.t-body-sm { letter-spacing: var(--ls-body-sm); }
+
+/* =========================================================================
+   Semantic heading classes (app.css)
+   ========================================================================= */
+
+.h-hero { font-weight: 500; letter-spacing: var(--ls-lg); }
+.h-sec  { font-weight: 500; letter-spacing: var(--ls-md); }
+.h-feat { font-weight: 500; letter-spacing: var(--ls-lg); }
+.lede   { letter-spacing: var(--ls-body-lg); }
+
+/* =========================================================================
+   Navigation + brand
+   ========================================================================= */
+
+.brand-name { font-weight: 600; letter-spacing: var(--ls-md); }
+.nav-link   { letter-spacing: var(--ls-ui); }
+
+/* =========================================================================
+   Buttons
+   ========================================================================= */
+
+.btn,
+.btn-primary-lg,
+.btn-ghost-lg { letter-spacing: var(--ls-ui); }
+
+/* =========================================================================
+   Page-specific card headings (home page)
+   ========================================================================= */
+
+.op-t, .day-t, .fg-t { font-weight: 500; letter-spacing: var(--ls-sm); }
+.proof-q              { letter-spacing: var(--ls-md); }
+
+/* =========================================================================
+   Pricing strip
+   ========================================================================= */
+
+.pstrip-h     { font-weight: 500; letter-spacing: var(--ls-md); }
+.pstrip-price { letter-spacing: var(--ls-sm); }
+
+/* =========================================================================
+   Lead drawer
+   ========================================================================= */
+
+.ld-title      { letter-spacing: var(--ls-sm); }
+.ld-price-num  { letter-spacing: var(--ls-lg); }
+.ld-success h3 { font-weight: 500; letter-spacing: var(--ls-sm); }
+
+/* =========================================================================
+   Product mockup / demo — mono labels stay at their own tracking
+   ========================================================================= */
+
+.chip-score,
+.state-badge,
+.score-chip { letter-spacing: 0.04em; }
+
+.df-url span { letter-spacing: var(--ls-ui); }
